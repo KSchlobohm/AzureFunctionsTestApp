@@ -11,15 +11,21 @@ using MyFunctionApp.Services;
 
 namespace MyFunctionApp.Functions
 {
-    public static class GreetingFunction
+    public class GreetingFunction
     {
+        private readonly IMyService _myService;
+
+        public GreetingFunction(IMyService myService)
+        {
+            _myService = myService;
+        }
+
         [FunctionName("GreetingFunction")]
-        public static async Task<IActionResult> Run(
+        public async Task<IActionResult> Run(
             [HttpTrigger(AuthorizationLevel.Function, "get", "post", Route = "greet/{name?}")]
             HttpRequest req,
             string? name,
-            ILogger log,
-            IMyService myService)
+            ILogger log)
         {
             log.LogInformation("Processing GreetingFunction request.");
 
@@ -56,7 +62,7 @@ namespace MyFunctionApp.Functions
                 return new BadRequestObjectResult("Please provide a name in the route (/api/greet/{name}), query string (?name=), or request body ({ \"name\": \"value\" }).");
             }
 
-            var greeting = myService.GetGreeting(name);
+            var greeting = _myService.GetGreeting(name);
             return new OkObjectResult(greeting);
         }
     }
